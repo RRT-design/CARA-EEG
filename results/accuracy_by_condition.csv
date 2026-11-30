@@ -1,0 +1,199 @@
+protocol,dataset_or_direction,trials_per_class,method,mean_accuracy_pct
+fresh,2a,5,CSP-LDA,53.65
+fresh,2a,10,CSP-LDA,57.7
+fresh,2a,20,CSP-LDA,62.44
+fresh,2b,5,CSP-LDA,73.96
+fresh,2b,10,CSP-LDA,75.35
+fresh,2b,20,CSP-LDA,77.43
+fresh,2a,5,FBCSP,50.0
+fresh,2a,10,FBCSP,59.9
+fresh,2a,20,FBCSP,64.29
+fresh,2b,5,FBCSP,72.85
+fresh,2b,10,FBCSP,76.88
+fresh,2b,20,FBCSP,79.1
+fresh,2a,5,MDM,50.41
+fresh,2a,10,MDM,53.65
+fresh,2a,20,MDM,57.23
+fresh,2b,5,MDM,70.28
+fresh,2b,10,MDM,72.85
+fresh,2b,20,MDM,73.89
+fresh,2a,5,TSLDA,53.07
+fresh,2a,10,TSLDA,58.97
+fresh,2a,20,TSLDA,65.28
+fresh,2b,5,TSLDA,69.24
+fresh,2b,10,TSLDA,73.06
+fresh,2b,20,TSLDA,75.28
+fresh,2a,5,EA-CSP-LDA,46.93
+fresh,2a,10,EA-CSP-LDA,48.38
+fresh,2a,20,EA-CSP-LDA,50.46
+fresh,2b,5,EA-CSP-LDA,76.32
+fresh,2b,10,EA-CSP-LDA,77.08
+fresh,2b,20,EA-CSP-LDA,77.57
+fresh,2a,5,RA-MDM,42.07
+fresh,2a,10,RA-MDM,45.66
+fresh,2a,20,RA-MDM,46.88
+fresh,2b,5,RA-MDM,75.69
+fresh,2b,10,RA-MDM,77.08
+fresh,2b,20,RA-MDM,77.43
+fresh,2a,5,RPA,42.94
+fresh,2a,10,RPA,47.16
+fresh,2a,20,RPA,49.25
+fresh,2b,5,RPA,74.03
+fresh,2b,10,RPA,75.56
+fresh,2b,20,RPA,76.67
+fresh,2a,5,MDWM,48.73
+fresh,2a,10,MDWM,53.07
+fresh,2a,20,MDWM,55.09
+fresh,2b,5,MDWM,70.97
+fresh,2b,10,MDWM,73.82
+fresh,2b,20,MDWM,73.75
+fresh,2a,5,wTL,55.38
+fresh,2a,10,wTL,58.04
+fresh,2a,20,wTL,62.62
+fresh,2b,5,wTL,73.4
+fresh,2b,10,wTL,76.6
+fresh,2b,20,wTL,77.43
+fresh,2a,5,EEGNet,46.01
+fresh,2a,10,EEGNet,52.08
+fresh,2a,20,EEGNet,56.08
+fresh,2b,5,EEGNet,78.68
+fresh,2b,10,EEGNet,78.68
+fresh,2b,20,EEGNet,78.75
+fresh,2a,5,CARA,58.8
+fresh,2a,10,CARA,62.33
+fresh,2a,20,CARA,68.06
+fresh,2b,5,CARA,78.33
+fresh,2b,10,CARA,79.86
+fresh,2b,20,CARA,79.86
+reuse,2a,5,CSP-LDA,49.71
+reuse,2a,10,CSP-LDA,53.12
+reuse,2a,20,CSP-LDA,60.76
+reuse,2b,5,CSP-LDA,69.65
+reuse,2b,10,CSP-LDA,73.12
+reuse,2b,20,CSP-LDA,74.37
+cross,2a to 2b,5,CSP-LDA,73.96
+cross,2a to 2b,10,CSP-LDA,75.35
+cross,2a to 2b,20,CSP-LDA,77.43
+cross,2b to 2a,5,CSP-LDA,65.62
+cross,2b to 2a,10,CSP-LDA,65.28
+cross,2b to 2a,20,CSP-LDA,69.33
+reuse,2a,5,FBCSP,48.15
+reuse,2a,10,FBCSP,53.53
+reuse,2a,20,FBCSP,60.82
+reuse,2b,5,FBCSP,64.58
+reuse,2b,10,FBCSP,71.11
+reuse,2b,20,FBCSP,73.26
+cross,2a to 2b,5,FBCSP,73.75
+cross,2a to 2b,10,FBCSP,76.18
+cross,2a to 2b,20,FBCSP,78.47
+cross,2b to 2a,5,FBCSP,63.43
+cross,2b to 2a,10,FBCSP,63.66
+cross,2b to 2a,20,FBCSP,71.64
+reuse,2a,5,MDM,43.11
+reuse,2a,10,MDM,49.07
+reuse,2a,20,MDM,53.01
+reuse,2b,5,MDM,72.71
+reuse,2b,10,MDM,70.9
+reuse,2b,20,MDM,74.1
+cross,2a to 2b,5,MDM,70.28
+cross,2a to 2b,10,MDM,72.85
+cross,2a to 2b,20,MDM,73.89
+cross,2b to 2a,5,MDM,65.05
+cross,2b to 2a,10,MDM,66.2
+cross,2b to 2a,20,MDM,68.06
+reuse,2a,5,TSLDA,45.43
+reuse,2a,10,TSLDA,53.99
+reuse,2a,20,TSLDA,58.51
+reuse,2b,5,TSLDA,64.44
+reuse,2b,10,TSLDA,70.21
+reuse,2b,20,TSLDA,73.12
+cross,2a to 2b,5,TSLDA,69.24
+cross,2a to 2b,10,TSLDA,73.06
+cross,2a to 2b,20,TSLDA,75.28
+cross,2b to 2a,5,TSLDA,63.19
+cross,2b to 2a,10,TSLDA,65.86
+cross,2b to 2a,20,TSLDA,67.71
+reuse,2a,5,EA-CSP-LDA,45.02
+reuse,2a,10,EA-CSP-LDA,47.4
+reuse,2a,20,EA-CSP-LDA,48.9
+reuse,2b,5,EA-CSP-LDA,72.71
+reuse,2b,10,EA-CSP-LDA,73.96
+reuse,2b,20,EA-CSP-LDA,73.89
+cross,2a to 2b,5,EA-CSP-LDA,75.56
+cross,2a to 2b,10,EA-CSP-LDA,74.72
+cross,2a to 2b,20,EA-CSP-LDA,75.21
+cross,2b to 2a,5,EA-CSP-LDA,64.35
+cross,2b to 2a,10,EA-CSP-LDA,64.35
+cross,2b to 2a,20,EA-CSP-LDA,64.12
+reuse,2a,5,RA-MDM,39.58
+reuse,2a,10,RA-MDM,41.72
+reuse,2a,20,RA-MDM,43.23
+reuse,2b,5,RA-MDM,72.85
+reuse,2b,10,RA-MDM,74.17
+reuse,2b,20,RA-MDM,74.65
+cross,2a to 2b,5,RA-MDM,67.64
+cross,2a to 2b,10,RA-MDM,69.79
+cross,2a to 2b,20,RA-MDM,71.6
+cross,2b to 2a,5,RA-MDM,64.12
+cross,2b to 2a,10,RA-MDM,64.12
+cross,2b to 2a,20,RA-MDM,65.74
+reuse,2a,5,RPA,39.53
+reuse,2a,10,RPA,43.4
+reuse,2a,20,RPA,43.17
+reuse,2b,5,RPA,72.43
+reuse,2b,10,RPA,74.79
+reuse,2b,20,RPA,75.83
+cross,2a to 2b,5,RPA,67.43
+cross,2a to 2b,10,RPA,70.21
+cross,2a to 2b,20,RPA,71.81
+cross,2b to 2a,5,RPA,62.73
+cross,2b to 2a,10,RPA,62.38
+cross,2b to 2a,20,RPA,67.59
+reuse,2a,5,MDWM,43.92
+reuse,2a,10,MDWM,49.07
+reuse,2a,20,MDWM,51.85
+reuse,2b,5,MDWM,72.57
+reuse,2b,10,MDWM,72.15
+reuse,2b,20,MDWM,72.57
+cross,2a to 2b,5,MDWM,68.89
+cross,2a to 2b,10,MDWM,73.12
+cross,2a to 2b,20,MDWM,73.12
+cross,2b to 2a,5,MDWM,58.33
+cross,2b to 2a,10,MDWM,62.96
+cross,2b to 2a,20,MDWM,61.92
+reuse,2a,5,wTL,52.84
+reuse,2a,10,wTL,53.99
+reuse,2a,20,wTL,60.3
+reuse,2b,5,wTL,68.54
+reuse,2b,10,wTL,72.22
+reuse,2b,20,wTL,74.79
+cross,2a to 2b,5,wTL,73.68
+cross,2a to 2b,10,wTL,75.9
+cross,2a to 2b,20,wTL,77.29
+cross,2b to 2a,5,wTL,64.7
+cross,2b to 2a,10,wTL,67.25
+cross,2b to 2a,20,wTL,67.59
+reuse,2a,5,EEGNet,42.77
+reuse,2a,10,EEGNet,46.7
+reuse,2a,20,EEGNet,50.12
+reuse,2b,5,EEGNet,73.96
+reuse,2b,10,EEGNet,75.9
+reuse,2b,20,EEGNet,76.04
+cross,2a to 2b,5,EEGNet,75.35
+cross,2a to 2b,10,EEGNet,76.25
+cross,2a to 2b,20,EEGNet,76.94
+cross,2b to 2a,5,EEGNet,64.58
+cross,2b to 2a,10,EEGNet,62.73
+cross,2b to 2a,20,EEGNet,62.73
+reuse,2a,5,CARA,53.99
+reuse,2a,10,CARA,58.33
+reuse,2a,20,CARA,63.02
+reuse,2b,5,CARA,75.0
+reuse,2b,10,CARA,74.37
+reuse,2b,20,CARA,76.25
+cross,2a to 2b,5,CARA,76.04
+cross,2a to 2b,10,CARA,77.92
+cross,2a to 2b,20,CARA,78.82
+cross,2b to 2a,5,CARA,66.09
+cross,2b to 2a,10,CARA,67.59
+cross,2b to 2a,20,CARA,69.21

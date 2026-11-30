@@ -1,0 +1,7 @@
+certifi==2026.10.23
+numpy==2.5.4
+pandas==3.1.0
+pyriemann==0.12
+scikit-learn==1.9.1
+scipy==1.18.1
+threadpoolctl==3.7.0

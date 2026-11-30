@@ -1,0 +1,217 @@
+\documentclass[conference]{IEEEtran}
+\ifdefined\pdfgentounicode
+\input{glyphtounicode}
+\pdfgentounicode=1
+\fi
+\usepackage{cite}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{booktabs,multirow,array}
+\usepackage[table]{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Coordinating Source Models for Motor Imagery Decoding with Limited Calibration},pdfauthor={Ziang Chen, Yuqi Wang, Tong Lian, Yutong He, Zhenxuan Wu, Yuqi Liu, Xuanwu Wang}}
+\IEEEoverridecommandlockouts
+\urlstyle{same}
+\graphicspath{{figures/}{./}}
+\newcommand{\method}{CARA}
+\newcommand{\R}{\mathbb{R}}
+\setlength{\textfloatsep}{5pt plus 1pt minus 1pt}
+\setlength{\dbltextfloatsep}{5pt plus 1pt minus 1pt}
+\setlength{\floatsep}{4pt plus 1pt minus 1pt}
+\setlength{\dblfloatsep}{4pt plus 1pt minus 1pt}
+\setlength{\abovecaptionskip}{2pt}
+\setlength{\belowcaptionskip}{0pt}
+\begin{document}
+\title{Coordinating Source Models for Motor Imagery Decoding with Limited Calibration}
+\author{
+\IEEEauthorblockN{Ziang Chen\textsuperscript{1,$\ast$}, Yuqi Wang\textsuperscript{1,$\ast$}, Tong Lian\textsuperscript{2,$\ast$}, Yutong He\textsuperscript{3,$\ast$},
+Zhenxuan Wu\textsuperscript{4,$\ast$}, Yuqi Liu\textsuperscript{5,$\ast$}, and Xuanwu Wang\textsuperscript{6,$\dagger$}}
+\IEEEauthorblockA{\textsuperscript{1}Department of Statistics and Data Science, Beijing Normal-Hong Kong Baptist University, Zhuhai, China}
+\IEEEauthorblockA{\textsuperscript{2}Department of Mathematics, Southern University of Science and Technology, Shenzhen, China}
+\IEEEauthorblockA{\textsuperscript{3}JiNan-Birmingham Joint Institute, Jinan University, Guangzhou, China}
+\IEEEauthorblockA{\textsuperscript{4}College of Mathematics and Information Science, North Minzu University, Yinchuan, China}
+\IEEEauthorblockA{\textsuperscript{5}School of Artificial Intelligence, Shenzhen Technology University, Shenzhen, China}
+\IEEEauthorblockA{\textsuperscript{6}Department of Mathematics, Hong Kong Baptist University, Hong Kong SAR, China}
+\IEEEauthorblockA{u430026022@mail.bnbu.edu.cn, s230031249@alumni.bnbu.edu.cn, 12310208@mail.sustech.edu.cn, yxh551@stu2024.jnu.edu.cn,\\
+20254503@stu.nmu.edu.cn, 202401101052@stumail.sztu.edu.cn, wangxuanwu@life.hkbu.edu.hk}
+\thanks{$^{\ast}$Equal contribution. $^{\dagger}$Corresponding author: Xuanwu Wang (wangxuanwu@life.hkbu.edu.hk).}}
+\maketitle
+\begin{abstract}
+% Motor imagery brain-computer interfaces must be recalibrated for each user and session, yet a few labeled trials are too few to fit a decoder or to judge which previous users' models to trust. Existing transfer methods weight or select source users before the target labels correct them, so source relevance is never measured on the adapted models. To address this limitation, we propose calibration-anchored residual aggregation (CARA). CARA describes each trial by four linear feature views, corrects every source classifier with one shared ridge solve on the calibration trials, scores the corrected models with a leverage-based risk adjustment tuned on source users, and fuses them with simplex weights anchored to a pooled model. Averaging the twenty best source-validated settings still yields one linear classifier. Against ten published methods on BCI Competition IV 2a and 2b, CARA ranks first in 15 of 18 fresh-session, calibration-reuse and cross-dataset conditions and never below third, with a mean rank of 1.28 against 4.56 for the strongest baseline. With ten trials per class, it reaches 62.33\% four-class accuracy and calibrates in 0.12 s on a CPU.
+Motor imagery brain-computer interfaces must be recalibrated for each user and session, because electroencephalography patterns vary across users and drift over time. 
+To reduce this burden, a new user can reuse the classifiers of previous users. However, a source classifier that helps one user may hurt another, and only a few labeled trials are available to judge it. Moreover, the same trials must both adapt and evaluate the sources, which makes the evaluation optimistic. Existing transfer methods fix source relevance before any target-specific correction. Consequently, they may discard sources that become useful only after adaptation. To address these issues, we propose calibration-anchored residual aggregation (CARA), which corrects the sources before coordinating them. Specifically, CARA first adapts all source classifiers with one shared closed-form correction on complementary spatial and spectral features. It then scores the corrected models with a leverage-based risk adjustment tuned only on source users. Finally, it fuses these models with simplex weights anchored to a pooled model, yielding a single interpretable linear classifier. Experiments on two public benchmarks cover three protocols: fresh-session calibration, calibration reuse, and cross-dataset transfer. In every protocol, CARA achieves the best mean accuracy among ten published methods. It also calibrates in well under a second on a CPU. These results suggest that source relevance is better judged after target correction than before it.
+\end{abstract}
+\begin{IEEEkeywords}
+brain-computer interface, motor imagery, collaborative learning, transfer learning, EEG calibration
+\end{IEEEkeywords}
+
+\section{Introduction}
+% Motor imagery brain-computer interfaces (BCIs) translate the event-related desynchronization of sensorimotor rhythms into commands for assistive control and rehabilitation. Moreover, portable electroencephalography (EEG) is bringing them into daily use \cite{kaveh2024}. In line with this trend, recent CSCWD studies on cross-subject EEG emotion recognition \cite{ding2026}, visual-stimulus EEG classification \cite{liu2024} and federated wearable learning \cite{zhao2025} share a collaborative premise, namely that data or models from many users should help a new user. Motor imagery calibration poses this premise in its most label-scarce form.
+Motor imagery brain-computer interfaces (BCIs) translate the event-related desynchronization of sensorimotor rhythms into commands for assistive control and rehabilitation. With portable electroencephalography (EEG), they are entering daily use \cite{kaveh2024}. However, EEG patterns differ across users and drift across sessions \cite{wu2022}. Therefore, a decoder is recalibrated in each session, typically with user-specific methods such as common spatial patterns (CSP) \cite{ramoser2000}, filter-bank CSP (FBCSP) \cite{ang2012}, and Riemannian classifiers \cite{barachant2012}. Each labeled trial costs several seconds of concentrated effort. With only a few trials per class, these decoders degrade. Reusing an earlier calibration avoids this cost, but session drift may make it stale.
+
+
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=\textwidth]{fig1_method_fixed.pdf}
+\caption{Overview of CARA for user A07 at 10/class. (a) Source priors on four views (glyphs: tangent, CSP, embedded, spectral) and the target calibration trials pass through three modules that yield one classifier $W_*$. (b) One $n\times n$ factorization corrects every prior. (c) Leverage scaling between fitted ($\tau=0$) and leave-one-out ($\tau=1$) residuals, with source users (blue) taking turns as pseudo-target (orange) to select settings (chips: one A07 setting). (d) Users on the simplex of pooled (blue), source (orange), and zero (gray) weight, pulled toward $e_p$ (all weight on the pooled prior), with the mean weights of A07.}
+\label{fig:method}
+\end{figure*}
+To reduce the burden, transfer learning lets previously recorded users, called source users, help a new target user \cite{wu2022}. Similar cross-user collaboration has also been studied for EEG emotion recognition \cite{ding2026} and wearable activity recognition \cite{zhao2025}. In motor imagery, one line of work aligns user distributions before pooling them. Euclidean alignment (EA) \cite{he2020} whitens each user by its mean covariance, and Riemannian re-centering \cite{zanini2018} and Procrustes analysis \cite{rodrigues2019} match users on the covariance manifold. Weighted Riemannian means further mix source and target class centers \cite{khazem2021}. Another line transfers classifier parameters through a shared Gaussian prior \cite{alamgir2010} or distance-based source weights \cite{azab2019}, or selects a subset of source users \cite{xu2021,shen2026}. A third line pretrains deep networks such as EEGNet on source users and fine-tunes them on the target \cite{lawhern2018,fahimi2019}. More recently, EEG foundation models learn generic representations from large corpora \cite{biot2023,labram2024,cbramod2025}.
+
+Despite this progress, few-trial calibration still poses three challenges. First, alignment and parameter-transfer methods fix source relevance before target-specific correction. Alignment gives all sources the same role, while parameter transfer weights or selects sources by a prior or a distance. Consequently, a source that would become useful after correction may be discarded. Second, judging sources after correction is itself difficult, because the same few trials must both adapt and evaluate them. The evaluation then becomes optimistic, and source weights estimated from it are unstable. Third, wearable deployment favors one lightweight classifier that can be recalibrated in every session \cite{liu2024}. In contrast, deep fine-tuning and foundation models require iterative training.
+
+To address these challenges, we argue that source relevance should be judged after, rather than before, target-specific correction. Following this principle, we propose calibration-anchored residual aggregation (\method; Fig.~\ref{fig:method}). Specifically, \method{} first adapts all source classifiers with one shared closed-form correction on complementary spatial and spectral features. Every source is thus judged in its corrected form. It then scores the corrected classifiers with a leverage-based risk adjustment. Tuned only on source users, this adjustment offsets the optimism of reusing the calibration trials. Finally, it fuses them with simplex weights anchored to a pooled model, which keeps the weights stable when labels are scarce. Since all corrected classifiers are linear in the same features, the fused model remains a single linear classifier. Our contributions are as follows.
+\begin{itemize}
+\item \emph{A correct-then-coordinate framework for collaborative calibration} that judges source classifiers after a shared residual correction.
+\item \emph{A source-validated risk adjustment and pooled-model anchor} that stabilize source weights under few labels.
+\item \emph{An evaluation} against ten published methods in fresh-session calibration, calibration reuse, and cross-dataset transfer, where \method{} achieves the best mean accuracy in each and calibrates in 0.12 s on a CPU.
+\end{itemize}
+
+
+
+% However, EEG patterns differ across users and drift across sessions \cite{wu2022}. As a result, a decoder is usually recalibrated at the start of every session from labeled imagery trials, each of which costs several seconds of concentrated effort. This paper therefore seeks an accurate decoder from only 5 to 20 labeled trials per class by reusing the classifiers of previous users.
+
+% This goal is difficult because sources are heterogeneous, so a model that helps one user can hurt another, and because the same few trials must both adapt the sources and judge them, which makes fitted scores optimistic. Moreover, wearable deployment favors one small classifier, and an earlier calibration may already be stale.
+
+% Among existing methods, target-only decoders such as common spatial patterns (CSP) \cite{ramoser2000}, filter-bank CSP (FBCSP) \cite{ang2012} and Riemannian minimum distance and tangent-space classifiers \cite{barachant2012} rely on the target alone and therefore degrade with few trials per class. To reuse other users, Euclidean alignment (EA) \cite{he2020} whitens each user by its mean covariance before pooling, Riemannian re-centering \cite{zanini2018} and Procrustes analysis \cite{rodrigues2019} match user distributions on the manifold of covariance matrices, and weighted Riemannian means mix source and target class centers \cite{khazem2021}. EEGNet \cite{lawhern2018} can be pretrained on source users and fine-tuned on the target \cite{fahimi2019} with many gradient steps per session. Parameter transfer instead regularizes the new classifier toward previous users through a shared Gaussian prior \cite{alamgir2010} or through source weights based on feature distribution distances \cite{azab2019}. Selective tangent-space transfer chooses a subset of source users by sequential search \cite{xu2021}, and confidence-gated selection admits sessions with a small unlabeled distribution distance \cite{shen2026}. In all these methods, source relevance is fixed by alignment, a prior or a distance before any target correction, so a source that would become useful after correction can be discarded. Large pretrained EEG encoders \cite{biot2023,labram2024,cbramod2025} rely on GPU-scale training rather than light per-session calibration.
+
+% Moreover, the labels that fit a correction are reused to score it, and weighting many sources from few labels is unstable or leaves an ensemble to deploy. To close these gaps, we propose calibration-anchored residual aggregation (\method), which first corrects every source classifier with the same small ridge correction and only then coordinates the corrected models. Our contributions are as follows.
+% \begin{itemize}
+% \item \emph{Shared residual correction on complementary views.} One ridge solve of the size of the calibration set repairs all ten source priors on tangent, CSP, delay-embedded and spectral features.
+% \item \emph{Source-validated, anchored coordination.} A leverage-based risk adjustment between fitted and leave-one-out scores and a pooled-model anchor, both tuned on source users only, stabilize the simplex weights.
+% \item \emph{One deployed linear classifier} that calibrates in 0.12 s on a CPU for 22 channels.
+% \item \emph{An evaluation of fresh calibration, calibration reuse and cross-dataset transfer} against the same ten published methods throughout.
+% \end{itemize}
+
+\section{Method}
+\subsection{Problem Setting and Representation}
+Source user $s=1,\ldots,S$ provides $N_s$ labeled training trials $(x_{si},y_{si})$, where $x_{si}$ is an $M$-channel EEG trial and $y_{si}\in\{1,\ldots,K\}$ is its label among $K$ classes. A new target user supplies $q$ labeled trials per class, called the budget, at the start of a session. They form a calibration prefix of $n=qK$ trials, and the later trials form the test suffix (Fig.~\ref{fig:method}a).
+
+For each frequency band $b$, trial $i$ of domain $u$, i.e., one source user or the target, is first represented by an oracle-approximating shrinkage (OAS) covariance $C_{ui}^{(b)}$ \cite{chen2010}. EA then whitens the covariances of each domain by their mean,
+\begin{equation}
+ R_u^{(b)}=\frac{1}{N_u}\sum_i C_{ui}^{(b)},\qquad
+ \widetilde C_{ui}^{(b)}=(R_u^{(b)})^{-1/2}C_{ui}^{(b)}(R_u^{(b)})^{-1/2},
+\label{eq:ea}
+\end{equation}
+where $N_u$ is the number of trials of domain $u$. For the target, $R_u^{(b)}$ uses only the $n$ calibration trials and stays fixed for the test suffix. Four views are then computed for each trial $x$. The tangent view $t(x)$ concatenates the upper triangles of the matrix logarithms $\log\widetilde C_{ui}^{(b)}$ over the six bands of Section~\ref{sec:data}, scaling off-diagonal entries by $\sqrt2$, which gives $d_t=6M(M+1)/2$ features. The CSP view $c(x)$ applies one-versus-rest CSP filters, fitted once on the pooled aligned source users, to the aligned band covariances and keeps the log relative variance of each filter. It uses two filter pairs per class for $M>3$ and one pair otherwise. The embedded view $g(x)$ applies (\ref{eq:ea}) and the tangent map to the OAS covariance of a delay embedding. The embedding stacks each channel of the 8--30 Hz signal, downsampled to 125 Hz, with copies delayed by 8 and 16 samples, which adds spectral detail for few-channel montages. The spectral view $f(x)$ holds the log Welch power of each channel in eleven 2 Hz bins over 8--30 Hz, centered per domain as in (\ref{eq:ea}). Features are standardized with pooled-source statistics. The CSP, embedded, and spectral views are then scaled by $\omega\sqrt{d_t/d_c}$, $\zeta\sqrt{d_t/d_g}$, and $\xi\sqrt{d_t/d_f}$, where $d_c$, $d_g$, and $d_f$ are their dimensions and $\omega,\zeta,\xi\geq0$ weight them against the tangent view. Finally, the concatenation is divided by $\sqrt d$, where $d=d_t+d_c+d_g+d_f$ (4067 for $M=22$ and 126 for $M=3$). This yields the feature vector $z(x)\in\R^d$ of a trial $x$, the $N_s\times d$ matrix $Z_s$ of source user $s$, and the $n\times d$ matrix $Z$ of the calibration trials.
+
+\input{table_main}
+\begin{figure*}[!t]
+\centering\includegraphics[width=\textwidth]{fig2_performance.pdf}
+\caption{Decoding accuracy of CARA and the ten baselines. (a) Per-user fresh-session accuracy at 10/class, 2a left and 2b right (hatched), with quartile bars, means on top, and chance dotted. (b) Fresh-session mean accuracy against the budget, with $\pm$1 standard error of CARA shaded and its gap to the best baseline at the bottom. (c) Rank of every method in the six conditions of each protocol, rank 1 on the rim, with the mean ranks of CARA and the best other method under each title. (d) Wins (red), ties (gray), and losses (baseline color) of CARA against each baseline over 54 fresh-session user-condition pairs.}
+\label{fig:performance}
+\end{figure*}
+\subsection{Source Priors and Shared Residual Correction}
+Let $Y_s\in\R^{N_s\times K}$ contain the one-hot source labels with $1/K$ subtracted. With ridge penalty $\alpha>0$ and the Frobenius norm $\|\cdot\|_F$, each source classifier $W_s\in\R^{d\times K}$ solves
+\begin{equation}
+ W_s=\arg\min_W\frac{1}{N_s}\|Z_sW-Y_s\|_F^2+\alpha\|W\|_F^2.
+\label{eq:source}
+\end{equation}
+A pooled classifier $W_p$ is fitted by (\ref{eq:source}) on all source trials. The candidate bank of priors $\{W_j\}_{j=1}^{J}$ contains $W_p$, the $S$ individual models, and a zero matrix, so $J=S+2$, and the zero prior gives a purely target-fitted model. Given the target labels $Y\in\R^{n\times K}$, centered in the same way, and a correction penalty $\lambda>0$, each prior then receives the ridge correction
+\begin{align}
+ \Delta_j&=\arg\min_\Delta\frac{1}{n}\|Z(W_j+\Delta)-Y\|_F^2+\lambda\|\Delta\|_F^2\nonumber\\
+ &=Z^\top(ZZ^\top+n\lambda I_n)^{-1}(Y-ZW_j),\label{eq:correction}
+\end{align}
+where $I_n$ is the $n\times n$ identity. All $J$ priors in (\ref{eq:correction}) share one $n\times n$ factorization (Fig.~\ref{fig:method}b). It costs $O(n^3+n^2d)$ once, and each further prior adds only $O(ndK)$. Since $n\leq80$ while $d$ reaches 4067, this is far cheaper than solving the $d\times d$ normal equations. Moreover, $\Delta_j$ lies in the span of the calibration features, so directions that the target trials do not excite keep the source solution.
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=\textwidth]{fig4_freshness.pdf}
+\caption{Freshness, cost, and transfer. (a) Fresh minus reused accuracy per user at 10/class, with 5th--95th percentile whiskers and mean dots. (b) Median calibration update over nine users at 10/class. (c) Mean cross-dataset gain, row minus column, over 54 user-condition pairs; boxes: Holm-corrected $p<0.05$.}
+\label{fig:freshness}
+\end{figure*}
+\begin{figure*}[!t]
+\centering\includegraphics[width=\textwidth]{fig3_mechanism.pdf}
+\caption{Analysis of the deployed models. (a) Weights of each 2a target at 10/class on the pooled prior, its source users (labeled if the weight is at least 0.12), and the zero prior, mean over kept settings. (b) Mean mixture mass (summed weight per prior type) against the budget. (c) Fresh-session accuracy gain of averaging the $m$ best source-validated settings over the best one, with $m=20$ dotted. (d) Class-centered tangent coefficients of $W_*$ on aligned 8--12 Hz log-variance for left-hand and right-hand imagery of five 2a users at 10/class. (e) Accuracy change when one component is removed or fixed.}
+\label{fig:mechanism}
+\end{figure*}
+\subsection{Source-Validated Risk Adjustment}
+Next, the corrected priors are scored. Let $H=ZZ^\top(ZZ^\top+n\lambda I_n)^{-1}$ with diagonal entries $h_i=H_{ii}$, the leverages of the calibration trials. Writing $[\cdot]_i$ for row $i$ of a matrix, let $r_{ji}=[Y]_i-[Z(W_j+\Delta_j)]_i$ be the fitted residual of prior $j$ on trial $i$. Coordination then uses the scores
+\begin{equation}
+ [\widehat Y_j(\tau)]_i=[Y_{\rm oh}]_i-\frac{r_{ji}}{1-\tau h_i},\qquad \tau\in\{0,0.5,1\},
+\label{eq:risk}
+\end{equation}
+where $Y_{\rm oh}$ holds the uncentered one-hot labels of the calibration trials and $\tau$ sets the strength of the leverage adjustment. At $\tau=0$, $\widehat Y_j$ is the fitted prediction shifted by $1/K$ back to the one-hot scale. At $\tau=1$, it is the exact leave-one-out prediction of (\ref{eq:correction}) when the features, the prior, and the unnormalized penalty $n\lambda$ are held fixed, while $\tau=0.5$ shrinks the leverage inflation. Because $h_i$ measures how strongly trial $i$ determines its own fit, (\ref{eq:risk}) inflates the residuals of the trials whose fitted scores are most optimistic. Fitted scores favor priors that overfit the prefix, whereas leave-one-out scores are pessimistic at five trials per class. Hence $\tau$ is selected on source users (Fig.~\ref{fig:method}c), together with $\alpha$, $\lambda$, $\omega$, $\zeta$, $\xi$, and the anchor strength $\gamma$ introduced below. Each combination of these seven values, called a setting, is ranked by its accuracy when each source user serves in turn as a pseudo-target.
+
+\subsection{Anchored Coordination and Deployment}
+Using these scores, the weights $w\in\R^J$ solve
+\begin{equation}
+ \widehat w=\arg\min_{w\geq0,\,\bm1^\top w=1}
+ \frac{1}{nK}\Big\|\sum_jw_j\widehat Y_j(\tau)-Y_{\rm oh}\Big\|_F^2
+ +\gamma\|w-e_p\|_2^2,
+\label{eq:weights}
+\end{equation}
+where $\bm1$ is the all-ones vector, $\gamma\geq0$ is the anchor strength, and $e_p$ is the unit vector that places all weight on the pooled model. This convex quadratic program shrinks the weights toward $e_p$. With few labels, they shift to individual users only when their corrected scores are clearly better (Fig.~\ref{fig:method}d). The simplex constraint keeps the fused model an interpolation of corrected priors, so no prior can receive a negative or inflated weight from few labels. Because a single setting selected on eight or nine pseudo-targets is noisy, \method{} keeps the set $\Theta$ of the twenty settings with the highest pseudo-target accuracy. Setting $\theta\in\Theta$ gives the feature map $z_\theta$ and, through (\ref{eq:source}) to (\ref{eq:weights}), the coordinated classifier $W_*^{(\theta)}=\sum_j\widehat w_j^{(\theta)}(W_j^{(\theta)}+\Delta_j^{(\theta)})$. The decision averages their class scores,
+\begin{equation}
+ \widehat y(x)=\arg\max_{k}\,\frac{1}{|\Theta|}\sum_{\theta\in\Theta}\big[z_\theta(x)^\top W_*^{(\theta)}\big]_k,
+\label{eq:collapse}
+\end{equation}
+where $[\cdot]_k$ is entry $k$ of the class-score vector. Every $z_\theta$ is an affine map of the same four unstandardized views $t$, $c$, $g$, and $f$, so (\ref{eq:collapse}) is exactly one linear classifier $W_*$ on those views, with 16{,}272 coefficients when $M=22$, $K=4$ and 254 when $M=3$, $K=2$, including class intercepts. Therefore, each later trial needs only four view maps and one linear decision.
+
+\section{Experimental Setup}\label{sec:data}\label{sec:baselines}
+\emph{Datasets.} We use datasets 2a and 2b of BCI Competition IV \cite{competition2012}. Dataset 2a has nine users (A01--A09), 22 channels, and four classes (left hand, right hand, feet, and tongue). Dataset 2b has nine users, three bipolar channels, and two classes. Electrooculography channels are excluded, and artifact-marked trials are kept. Causal Butterworth filters give five 4--6 Hz sub-bands spanning 8--30 Hz, plus the full band. Covariances use 0.5--4.0 s (2a) or 0.5--4.5 s (2b) after the cue.
+
+\emph{Protocols.} We evaluate three protocols. In fresh-session calibration, the first 96 trials of the 2a evaluation session form a calibration pool. In 2b, the pool holds the first 80 trials of each of the two evaluation sessions. The remaining trials form a fixed test suffix. The first $q\in\{5,10,20\}$ trials per class of the pool calibrate the decoder; 2a-5 denotes 2a with $q=5$, and 10/class denotes $q=10$. Calibration reuse instead takes the calibration trials from the earlier training recording. Source models, settings, and test trials stay unchanged. Cross-dataset transfer uses a left/right task on nominal C3, Cz, and C4. All nine users of one dataset serve as sources for each user of the other, and 2b$\rightarrow$2a denotes 2b sources and 2a targets.
+\input{table_reuse}
+
+\emph{Model selection.} Within a dataset, each target receives source models from the training recordings of the other eight users. As for a real target, the first $q$ trials per class of a pseudo-target's training recording calibrate the decoder, and the remaining trials test it. The 1944 settings of $\alpha\in\{0.001,0.01,0.1\}$, $\lambda\in\{0.03,0.1,0.3,1\}$, $\gamma\in\{0.001,0.01,0.1\}$, $\tau\in\{0,0.5,1\}$, $\omega\in\{0.5,1\}$, $\zeta\in\{0,0.5,1\}$, and $\xi\in\{0,0.5,1\}$ are ranked by their mean pseudo-target accuracy for each budget. The twenty best form $\Theta$, with ties broken toward $\tau=1$.
+
+\emph{Baselines.} We compare \method{} with ten published methods. Four use only the target calibration trials, namely CSP with linear discriminant analysis (CSP-LDA) \cite{ramoser2000}, FBCSP \cite{ang2012}, and the minimum distance to mean (MDM) and tangent-space LDA (TSLDA) classifiers \cite{barachant2012}. Six also use the source users, namely EA followed by pooled CSP-LDA (EA-CSP-LDA) \cite{he2020}, re-centered MDM (RA-MDM) \cite{zanini2018}, Riemannian Procrustes analysis (RPA) \cite{rodrigues2019}, minimum distance to weighted mean (MDWM) \cite{khazem2021}, weighted transfer logistic regression (wTL) \cite{azab2019}, and EEGNet-8,2 \cite{lawhern2018} pretrained on the aligned sources and fine-tuned on the calibration trials \cite{fahimi2019}. Covariance methods use the 8--30 Hz band, FBCSP uses the six bands, and EEGNet uses the filtered signal at 125 Hz. In cross-dataset transfer, EEGNet is pretrained on C3, Cz, and C4 only. All baseline hyperparameters are selected on source users in the same way. Confidence intervals use 20{,}000 bootstrap resamples of users. \href{https://github.com/RRT-design/CARA-EEG}{Code and reproduction scripts.}
+
+\section{Results}
+\subsection{Fresh-Session Calibration}
+\method{} performs best in fresh sessions on both datasets (Table~\ref{tab:main}, Fig.~\ref{fig:performance}a). Its six-condition mean accuracy is 71.21\% vs.\ 67.25\% for wTL, the strongest baseline. It also has the best macro F1 and $\kappa$ at 10/class. The lead holds across budgets (Fig.~\ref{fig:performance}b). The margin is 2.4--3.4 percentage points (pp) on 2a and 0.8--1.2 pp on 2b-10 and 2b-20. Only at 2b-5 does EEGNet lead, by 0.35 pp. Consequently, \method{} has the best mean rank (1.17 vs.\ 4.33 for FBCSP; Fig.~\ref{fig:performance}c).
+% Table~\ref{tab:main} and Fig.~\ref{fig:performance}a report the fresh-session results. \method{} obtains the best six-condition mean accuracy (71.21\% vs.\ 67.25\% for wTL), the best macro F1 and $\kappa$ on both datasets, and the best mean rank (1.17 vs.\ 4.33 for FBCSP). Across budgets (Fig.~\ref{fig:performance}b), \method{} leads the best baseline by 2.4--3.4 percentage points (pp) on every 2a budget and by 1.2 and 0.8 pp on 2b-10 and 2b-20. Only at 2b-5 does the fine-tuned EEGNet lead, by 0.35 pp. Over all 18 conditions of Tables~\ref{tab:main} and~\ref{tab:reuse} (Fig.~\ref{fig:performance}c), CARA ranks first in 15, second in one and third in two, with a mean rank of 1.28 vs.\ 4.56 for wTL, the strongest baseline.
+
+Per-user comparisons confirm this lead (Fig.~\ref{fig:performance}d). Against every baseline, \method{} wins more of the 54 user-condition pairs than it loses, from 37/2/15 (wins/ties/losses) against wTL to 49/1/4 against MDWM. In 2a, the 95\% user-bootstrap intervals of all ten mean differences exclude zero, from +3.95 pp [2.06, 5.88] against TSLDA to +18.19 pp [14.85, 21.33] against RA-MDM. In 2b, only the interval against EEGNet contains zero (+0.65 pp [$-$1.50, 3.52]).
+
+\subsection{Calibration Reuse, Cost, and Transfer}\label{sec:cross}
+\method{} keeps its lead in the other two protocols (Table~\ref{tab:reuse}). Over all 18 conditions, it ranks first in 15 and never below third, with a mean rank of 1.28 vs.\ 4.56 for wTL. Under calibration reuse, its mean accuracy is 66.83\% vs.\ 63.78\% for wTL. However, reuse lowers the accuracy of every method (Fig.~\ref{fig:freshness}a). On average, fresh calibration adds 0.98--6.37 pp in 2a and 0.76--5.76 pp in 2b. For \method{} at 10/class, eight of nine users gain in 2a and seven in 2b. Reuse also changes the alignment reference, so this gap is not due to labels alone.
+
+Such per-session calibration is practical only if it is cheap. On two threads of an Intel Core i9-14900HX CPU, \method{} calibrates in 122 ms in 2a and 11.8 ms in 2b with all twenty settings (Fig.~\ref{fig:freshness}b). It is slower than the closed-form target-only decoders (3.3--20 ms in 2a) but faster than RA-MDM and RPA (377 and 431 ms in 2a). It is also 48 and 31 times faster than fine-tuning EEGNet (5.83 and 0.36 s).
+
+Finally, in cross-dataset transfer, \method{} has the best mean accuracy over both directions (72.61\% vs.\ 71.19\% for FBCSP). It ranks first in five of six conditions and third in 2b$\rightarrow$2a at 20/class. Over the 54 user-condition pairs (Fig.~\ref{fig:freshness}c), \method{} exceeds every baseline on average, by up to 6.22 pp over MDWM. The gain is significant against MDWM, RPA, RA-MDM, TSLDA, and MDM (Holm-corrected Wilcoxon signed-rank test, $p<0.05$). Notably, the target-only FBCSP and CSP-LDA exceed the Riemannian transfer methods by 4.0--4.8 pp.
+
+\subsection{Model Analysis and Ablation}
+To explain the gains, we next analyze the deployed models. In 2a at 10/class (Fig.~\ref{fig:mechanism}a), most targets keep the pooled prior and add one or two compatible users. Averaged over users (Fig.~\ref{fig:mechanism}b), individual sources receive 0.31 of the total weight in 2a at 10/class, whereas the pooled prior dominates in 2b (0.83). Source validation also adapts the views to the montage: the spectral view appears in 106 of the 180 kept settings for 2b but in only 6 of 180 for 2a. Averaging the twenty kept settings adds 1.05--1.39 pp in 2a and 0.62--0.69 pp in 2b over the best single setting, and larger sets bring no consistent further gain (Fig.~\ref{fig:mechanism}c).
+
+The tangent part of the deployed classifier is physiologically plausible in every user shown (Fig.~\ref{fig:mechanism}d). Left-hand imagery has its most negative mu-band (8--12 Hz) coefficient over the right hemisphere in all five users (e.g., C4 in A07), and right-hand imagery over the left (e.g., FC3 in A07), matching contralateral event-related desynchronization.
+
+In the ablations (Fig.~\ref{fig:mechanism}e), removing residual correction costs 12.29 pp in 2a and 1.37 pp in 2b on average. In 2a, the loss grows from 8.8 pp at 5/class to 18.2 pp at 20/class, so correction is the main source of the gain. Dropping the CSP view costs 2.58 and 0.37 pp in 2a and 2b respectively, the embedded view 0.69 and 0.23 pp, and the pooled anchor ($\gamma=0$) 0.64 and 0.65 pp. The spectral view helps only 2b (0.35 pp), and fixed $\tau$ values stay within 0.16 pp of the selected ones.
+
+\section{Conclusion}
+This paper presented \method{}, a few-trial calibration method for motor imagery BCIs. \method{} corrects all source classifiers with one shared closed-form step before weighting them. A source-validated risk adjustment and a pooled-model anchor then stabilize the weights. The result is a single linear classifier. In fresh-session calibration, calibration reuse, and cross-dataset transfer, \method{} achieved the best mean accuracy among ten published methods. It also calibrated quickly on a CPU and learned physiologically plausible spatial patterns. These results suggest that source relevance is better judged after target correction. However, \method{} was evaluated only offline, so future work will test it in online wearable BCIs.
+% This paper presented \method, a few-trial calibration method for motor imagery BCIs that coordinates the classifiers of source users. \method{} first adapts all source classifiers with one shared closed-form correction. It then scores them with a source-validated risk adjustment and fuses them with anchored simplex weights into a single linear classifier. Across fresh-session calibration, calibration reuse and cross-dataset transfer, \method{} achieved the best mean accuracy among ten published methods. It also calibrated in well under a second on a CPU and learned physiologically plausible spatial patterns. These results suggest that judging source relevance after correction is an effective principle for collaborative BCI calibration. 
+% However, \method{} was evaluated offline on two public datasets with nine users each. Future work will validate it in online calibration with wearable BCI systems.
+% This paper presented CARA, a calibration method that reuses the classifiers of previous users to decode motor imagery from a few labeled trials. CARA first repairs every source classifier with one shared ridge correction on four complementary linear views of the calibration trials. It then scores the repaired models with a leverage adjustment between fitted and leave-one-out residuals, tuned on source users alone, and fuses them with simplex weights anchored to the pooled model. Source relevance is therefore judged after the target labels have corrected each source rather than before, the anchor keeps the fused model close to the pooled prior when labels are scarce, and the whole ensemble collapses into a single linear classifier that calibrates on a CPU and exposes interpretable weights and spatial patterns. Its main limitation is that it was developed and evaluated offline on public benchmarks, so validation on new recordings and in closed-loop wearable use remains future work.
+% \section*{Acknowledgment}
+% The authors used OpenAI Codex to polish the language of the manuscript.
+
+
+
+\begin{thebibliography}{99}
+\bibitem{kaveh2024} R. Kaveh, C. Schwendeman, L. Pu, A. C. Arias, and R. Muller, ``Wireless ear EEG to monitor drowsiness,'' \emph{Nature Commun.}, vol. 15, Art. 6520, 2024.
+\bibitem{wu2022} D. Wu, Y. Xu, and B.-L. Lu, ``Transfer learning for EEG-based brain-computer interfaces: A review of progress made since 2016,'' \emph{IEEE Trans. Cogn. Develop. Syst.}, vol. 14, no. 1, pp. 4--19, 2022.
+\bibitem{ramoser2000} H. Ramoser, J. M\"uller-Gerking, and G. Pfurtscheller, ``Optimal spatial filtering of single trial EEG during imagined hand movement,'' \emph{IEEE Trans. Rehabil. Eng.}, vol. 8, no. 4, pp. 441--446, 2000.
+\bibitem{ang2012} K. K. Ang, Z. Y. Chin, C. Wang, C. Guan, and H. Zhang, ``Filter bank common spatial pattern algorithm on BCI Competition IV datasets 2a and 2b,'' \emph{Front. Neurosci.}, vol. 6, Art. 39, 2012.
+\bibitem{barachant2012} A. Barachant, S. Bonnet, M. Congedo, and C. Jutten, ``Multiclass brain-computer interface classification by Riemannian geometry,'' \emph{IEEE Trans. Biomed. Eng.}, vol. 59, no. 4, pp. 920--928, 2012.
+\bibitem{ding2026} W. Ding et al., ``Cross-subject EEG emotion recognition using capsule network-based local and global domain discriminators,'' in \emph{Proc. CSCWD}, 2026, doi: \nolinkurl{10.1109/CSCWD68734.2026.11582798}.
+\bibitem{zhao2025} Y. Zhao et al., ``A data contribution-based adaptive federated learning approach for wearable activity recognition,'' in \emph{Proc. CSCWD}, 2025, pp. 552--557.
+\bibitem{he2020} H. He and D. Wu, ``Transfer learning for brain-computer interfaces: A Euclidean space data alignment approach,'' \emph{IEEE Trans. Biomed. Eng.}, vol. 67, no. 2, pp. 399--410, 2020.
+\bibitem{zanini2018} P. Zanini, M. Congedo, C. Jutten, S. Said, and Y. Berthoumieu, ``Transfer learning: A Riemannian geometry framework with applications to brain-computer interfaces,'' \emph{IEEE Trans. Biomed. Eng.}, vol. 65, no. 5, pp. 1107--1116, 2018.
+\bibitem{rodrigues2019} P. L. C. Rodrigues, C. Jutten, and M. Congedo, ``Riemannian Procrustes analysis: Transfer learning for brain-computer interfaces,'' \emph{IEEE Trans. Biomed. Eng.}, vol. 66, no. 8, pp. 2390--2401, 2019.
+\bibitem{khazem2021} S. Khazem, S. Chevallier, Q. Barth\'elemy, K. Haroun, and C. No\^us, ``Minimizing subject-dependent calibration for BCI with Riemannian transfer learning,'' in \emph{Proc. IEEE/EMBS NER}, 2021, pp. 523--526.
+\bibitem{alamgir2010} M. Alamgir, M. Grosse-Wentrup, and Y. Altun, ``Multitask learning for brain-computer interfaces,'' in \emph{Proc. AISTATS}, vol. 9, 2010, pp. 17--24.
+\bibitem{azab2019} A. M. Azab, L. Mihaylova, K. K. Ang, and M. Arvaneh, ``Weighted transfer learning for improving motor imagery-based brain-computer interface,'' \emph{IEEE Trans. Neural Syst. Rehabil. Eng.}, vol. 27, no. 7, pp. 1352--1359, 2019.
+\bibitem{xu2021} Y. Xu, X. Huang, and Q. Lan, ``Selective cross-subject transfer learning based on Riemannian tangent space for motor imagery brain-computer interface,'' \emph{Front. Neurosci.}, vol. 15, Art. 779231, 2021.
+\bibitem{shen2026} Y. Shen and D. Degras, ``A confidence-gated source selection strategy for cross-session transfer in brain-computer interfaces,'' \emph{Front. Hum. Neurosci.}, vol. 20, Art. 1895016, 2026.
+\bibitem{lawhern2018} V. J. Lawhern et al., ``EEGNet: A compact convolutional neural network for EEG-based brain-computer interfaces,'' \emph{J. Neural Eng.}, vol. 15, no. 5, Art. 056013, 2018.
+\bibitem{fahimi2019} F. Fahimi, Z. Zhang, W. B. Goh, T.-S. Lee, K. K. Ang, and C. Guan, ``Inter-subject transfer learning with an end-to-end deep convolutional neural network for EEG-based BCI,'' \emph{J. Neural Eng.}, vol. 16, no. 2, Art. 026007, 2019.
+\bibitem{biot2023} C. Yang, M. B. Westover, and J. Sun, ``BIOT: Biosignal transformer for cross-data learning in the wild,'' in \emph{Adv. Neural Inf. Process. Syst.}, vol. 36, 2023.
+\bibitem{labram2024} W.-B. Jiang, L.-M. Zhao, and B.-L. Lu, ``Large brain model for learning generic representations with tremendous EEG data in BCI,'' in \emph{Proc. ICLR}, 2024.
+\bibitem{cbramod2025} J. Wang et al., ``CBraMod: A criss-cross brain foundation model for EEG decoding,'' in \emph{Proc. ICLR}, 2025.
+\bibitem{liu2024} Y. Liu, S. Goh, T. Low, Z. Quince, and S. Teragawa, ``A lightweight deep learning model for EEG classification across visual stimuli,'' in \emph{Proc. CSCWD}, 2024, pp. 2900--2905.
+\bibitem{chen2010} Y. Chen, A. Wiesel, Y. C. Eldar, and A. O. Hero, ``Shrinkage algorithms for MMSE covariance estimation,'' \emph{IEEE Trans. Signal Process.}, vol. 58, no. 10, pp. 5016--5029, 2010.
+\bibitem{competition2012} M. Tangermann et al., ``Review of the BCI Competition IV,'' \emph{Front. Neurosci.}, vol. 6, Art. 55, 2012.
+\end{thebibliography}
+\end{document}

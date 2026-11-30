@@ -1,0 +1,23 @@
+\begin{table*}[!t]
+\centering
+\caption{Calibration reuse and cross-dataset transfer (accuracy \%, mean over nine target users). Bold marks the best value.}
+\label{tab:reuse}
+\scriptsize\setlength{\tabcolsep}{0pt}\renewcommand{\arraystretch}{1.0}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l*{7}{c}*{7}{c}@{}}\toprule
+&\multicolumn{7}{c}{Calibration reuse}&\multicolumn{7}{c}{Cross-dataset transfer}\\\cmidrule(lr){2-8}\cmidrule(l){9-15}
+&\multicolumn{3}{c}{BCI IV 2a, four classes}&\multicolumn{3}{c}{BCI IV 2b, two classes}&&\multicolumn{3}{c}{2a$\rightarrow$2b}&\multicolumn{3}{c}{2b$\rightarrow$2a}&\\\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){9-11}\cmidrule(lr){12-14}
+Method&5/class&10/class&20/class&5/class&10/class&20/class&Avg&5/class&10/class&20/class&5/class&10/class&20/class&Avg\\\midrule
+CSP-LDA&49.71&53.12&60.76&69.65&73.12&74.37&63.46&73.96&75.35&77.43&65.62&65.28&69.33&71.16\\
+FBCSP&48.15&53.53&60.82&64.58&71.11&73.26&61.91&73.75&76.18&78.47&63.43&63.66&\textbf{71.64}&71.19\\
+MDM&43.11&49.07&53.01&72.71&70.90&74.10&60.48&70.28&72.85&73.89&65.05&66.20&68.06&69.39\\
+TSLDA&45.43&53.99&58.51&64.44&70.21&73.12&60.95&69.24&73.06&75.28&63.19&65.86&67.71&69.05\\
+EA-CSP-LDA&45.02&47.40&48.90&72.71&73.96&73.89&60.31&75.56&74.72&75.21&64.35&64.35&64.12&69.72\\
+RA-MDM&39.58&41.72&43.23&72.85&74.17&74.65&57.70&67.64&69.79&71.60&64.12&64.12&65.74&67.17\\
+RPA&39.53&43.40&43.17&72.43&74.79&75.83&58.19&67.43&70.21&71.81&62.73&62.38&67.59&67.03\\
+MDWM&43.92&49.07&51.85&72.57&72.15&72.57&60.36&68.89&73.12&73.12&58.33&62.96&61.92&66.39\\
+wTL&52.84&53.99&60.30&68.54&72.22&74.79&63.78&73.68&75.90&77.29&64.70&67.25&67.59&71.07\\
+EEGNet&42.77&46.70&50.12&73.96&\textbf{75.90}&76.04&60.91&75.35&76.25&76.94&64.58&62.73&62.73&69.76\\
+\midrule
+\textbf{CARA}&\textbf{53.99}&\textbf{58.33}&\textbf{63.02}&\textbf{75.00}&74.37&\textbf{76.25}&\textbf{66.83}&\textbf{76.04}&\textbf{77.92}&\textbf{78.82}&\textbf{66.09}&\textbf{67.59}&69.21&\textbf{72.61}\\
+\bottomrule\end{tabular*}
+\end{table*}
