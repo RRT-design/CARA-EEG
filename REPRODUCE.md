@@ -15,7 +15,7 @@ python work/research/demo.py
 
 ## Inspect the reported results without EEG
 
-The [condition CSV](results/accuracy_by_condition.csv) contains every method and each of the 18 reported conditions, transcribed by script from the [frozen manuscript tables](paper/). To rebuild the README chart:
+The [condition CSV](results/accuracy_by_condition.csv) contains every method and each of the 18 reported conditions, extracted from the [manuscript tables](paper/). Run the commands below to regenerate the CSV and save a summary chart to `outputs/results-overview.png`.
 
 ```bash
 python -m pip install matplotlib==3.11.2

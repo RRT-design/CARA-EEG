@@ -1,4 +1,4 @@
-"""Extract Tables I–II and build the README figure from the reported values."""
+"""Extract Tables I–II and draw a summary chart from the reported values."""
 
 import csv
 from pathlib import Path
@@ -76,7 +76,9 @@ def draw(averages):
     fig.text(0.04, 0.84, "BCI Competition IV 2a and 2b · Best baseline shown for each protocol",
              color=muted, fontsize=10)
     fig.subplots_adjust(left=0.225, right=0.97, bottom=0.17, top=0.77)
-    fig.savefig(ROOT / "figures" / "results-overview.png", dpi=155, facecolor=fig.get_facecolor())
+    output = ROOT / "outputs" / "results-overview.png"
+    output.parent.mkdir(exist_ok=True)
+    fig.savefig(output, dpi=155, facecolor=fig.get_facecolor())
 
 
 if __name__ == "__main__":
