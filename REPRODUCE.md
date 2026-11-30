@@ -1,9 +1,14 @@
 # Reproduce CARA
 
-The Python experiments were run on Windows with Python 3.13 and CPU linear algebra. Run commands from the repository root inside a fresh virtual environment. Activate it with `source .venv/bin/activate` on macOS/Linux or `.venv\Scripts\Activate.ps1` in PowerShell.
+The Python experiments were run on Windows with Python 3.13 and CPU linear algebra. Start in the repository root and create a virtual environment.
 
 ```bash
 python -m venv .venv
+```
+
+Activate it with `source .venv/bin/activate` on macOS/Linux or `.venv\Scripts\Activate.ps1` in PowerShell. Then install the dependencies and run the demo.
+
+```bash
 python -m pip install -r requirements.txt
 python work/research/demo.py
 ```
@@ -76,7 +81,7 @@ python work/research/runtime_all.py
 
 The released experiment code uses pseudo-targets' early evaluation-session trials for calibration in the within-dataset source validation loop. Section III of the manuscript describes those trials as belonging to the training recording. The held-out target user's test suffix remains outside that loop. The replay uses the saved settings and the original split functions so readers can inspect the implementation directly.
 
-The condition CSV preserves the paper's reported values, including its displayed rounding. The full grid and all baseline runs were not repeated while packaging this repository.
+The condition CSV preserves the paper's reported values, including its displayed rounding. A replay of all nine BCI IV 2b users matched the six reported CARA numbers for fresh and reused calibration to two decimal places. The full grid and all baseline runs were not repeated while packaging this repository.
 
 ## Build the paper
 
