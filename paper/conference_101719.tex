@@ -156,7 +156,7 @@ where $[\cdot]_k$ is entry $k$ of the class-score vector. Every $z_\theta$ is an
 
 \emph{Model selection.} Within a dataset, each target receives source models from the training recordings of the other eight users. As for a real target, the first $q$ trials per class of a pseudo-target's training recording calibrate the decoder, and the remaining trials test it. The 1944 settings of $\alpha\in\{0.001,0.01,0.1\}$, $\lambda\in\{0.03,0.1,0.3,1\}$, $\gamma\in\{0.001,0.01,0.1\}$, $\tau\in\{0,0.5,1\}$, $\omega\in\{0.5,1\}$, $\zeta\in\{0,0.5,1\}$, and $\xi\in\{0,0.5,1\}$ are ranked by their mean pseudo-target accuracy for each budget. The twenty best form $\Theta$, with ties broken toward $\tau=1$.
 
-\emph{Baselines.} We compare \method{} with ten published methods. Four use only the target calibration trials, namely CSP with linear discriminant analysis (CSP-LDA) \cite{ramoser2000}, FBCSP \cite{ang2012}, and the minimum distance to mean (MDM) and tangent-space LDA (TSLDA) classifiers \cite{barachant2012}. Six also use the source users, namely EA followed by pooled CSP-LDA (EA-CSP-LDA) \cite{he2020}, re-centered MDM (RA-MDM) \cite{zanini2018}, Riemannian Procrustes analysis (RPA) \cite{rodrigues2019}, minimum distance to weighted mean (MDWM) \cite{khazem2021}, weighted transfer logistic regression (wTL) \cite{azab2019}, and EEGNet-8,2 \cite{lawhern2018} pretrained on the aligned sources and fine-tuned on the calibration trials \cite{fahimi2019}. Covariance methods use the 8--30 Hz band, FBCSP uses the six bands, and EEGNet uses the filtered signal at 125 Hz. In cross-dataset transfer, EEGNet is pretrained on C3, Cz, and C4 only. All baseline hyperparameters are selected on source users in the same way. Confidence intervals use 20{,}000 bootstrap resamples of users. \href{https://github.com/RRT-design/CARA-EEG}{Code and reproduction scripts.}
+\emph{Baselines.} We compare \method{} with ten published methods. Four use only the target calibration trials, namely CSP with linear discriminant analysis (CSP-LDA) \cite{ramoser2000}, FBCSP \cite{ang2012}, and the minimum distance to mean (MDM) and tangent-space LDA (TSLDA) classifiers \cite{barachant2012}. Six also use the source users, namely EA followed by pooled CSP-LDA (EA-CSP-LDA) \cite{he2020}, re-centered MDM (RA-MDM) \cite{zanini2018}, Riemannian Procrustes analysis (RPA) \cite{rodrigues2019}, minimum distance to weighted mean (MDWM) \cite{khazem2021}, weighted transfer logistic regression (wTL) \cite{azab2019}, and EEGNet-8,2 \cite{lawhern2018} pretrained on the aligned sources and fine-tuned on the calibration trials \cite{fahimi2019}. Covariance methods use the 8--30 Hz band, FBCSP uses the six bands, and EEGNet uses the filtered signal at 125 Hz. In cross-dataset transfer, EEGNet is pretrained on C3, Cz, and C4 only. All baseline hyperparameters are selected on source users in the same way. Confidence intervals use 20{,}000 bootstrap resamples of users.
 
 \section{Results}
 \subsection{Fresh-Session Calibration}
@@ -188,6 +188,10 @@ This paper presented \method{}, a few-trial calibration method for motor imagery
 % The authors used OpenAI Codex to polish the language of the manuscript.
 
 
+
+\section*{Code Availability}
+The CARA implementation and experiment scripts are available at
+\url{https://github.com/RRT-design/CARA-EEG}.
 
 \begin{thebibliography}{99}
 \bibitem{kaveh2024} R. Kaveh, C. Schwendeman, L. Pu, A. C. Arias, and R. Muller, ``Wireless ear EEG to monitor drowsiness,'' \emph{Nature Commun.}, vol. 15, Art. 6520, 2024.
